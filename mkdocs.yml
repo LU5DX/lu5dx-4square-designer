@@ -1,8 +1,8 @@
 site_name: LU5DX Four Square Array Designer
 site_description: Guía de antenas verticales y arrays 4 Square, con la herramienta de diseño incluida.
 site_author: LU5DX
-# site_url: https://USUARIO.github.io/REPOSITORIO/   # completar al publicar
-# repo_url: https://github.com/USUARIO/REPOSITORIO
+site_url: https://lu5dx.github.io/lu5dx-4square-designer/
+repo_url: https://github.com/LU5DX/lu5dx-4square-designer
 copyright: © 2026 LU5DX · Guía con licencia CC BY-SA 4.0 · Designer con licencia GNU GPL v3
 
 theme:
