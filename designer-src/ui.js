@@ -36,6 +36,7 @@ const S = {
   gFeed: ['Sistema de enfase', 'Phasing system'], fHybrid: ['Híbrido 90°', '90° hybrid'], fLnet: ['Red L optimizada', 'Optimised L network'],
   coaxA: ['Coaxial de las líneas a los elementos', 'Coax for the element lines'], coaxB: ['Coaxial de la línea de 180° y de retardo', 'Coax for the 180° and delay lines'],
   z0: ['Z0 (Ω)', 'Z0 (Ω)'], vf: ['Factor de velocidad', 'Velocity factor'], custom: ['Otro (cargar Z0 y VF)', 'Other (enter Z0 and VF)'],
+  wheelHint: ['Arrastrá la rueda para orientar el array. Escala interior: grados del array (0° = dirección 1). Letras de afuera: rumbo geográfico.', 'Drag the wheel to orient the array. Inner scale: array degrees (0° = direction 1). Outer letters: true bearing.'], wheelRead: ['0° del array → {0}° geográfico', 'array 0° → {0}° true'],
   gOrient: ['Orientación', 'Orientation'], az1: ['Azimut de la dirección 1 (°)', 'Azimuth of direction 1 (°)'], baseAz: ['Azimut del eje entre arrays (°)', 'Azimuth of the axis between arrays (°)'],
   rot: ['Giro de cada 4 Square respecto del eje', 'Rotation of each 4 Square against the axis'], rot0: ['Diagonal sobre el eje', 'Diagonal on axis'], rot45: ['Lado sobre el eje (45°)', 'Side on axis (45°)'],
   dualD: ['Separación entre centros (λ)', 'Centre-to-centre spacing (λ)'], sug: ['Usar la separación sugerida: {0} λ', 'Use suggested spacing: {0} λ'],
@@ -454,27 +455,40 @@ function render3d(d) {
   if (z > 0) { const rp = pr(p0[0], p0[1], z / 2); g.fillText(fmtLen(z), rp[0] + 8, rp[1] + 4); }
 }
 
+/* ---------- rotatable compass wheel ---------- */
+const WH = { C: 220, R: 150 };
+function wheel(rot, fixedHtml, turnHtml, label) {
+  const { C, R } = WH, Ro = R + 28; let fix = `<circle cx="${C}" cy="${C}" r="${Ro}" fill="none" stroke="var(--line)"/>`, inn = '';
+  for (let a = 0; a < 360; a += 10) { const s = Math.sin(a * Math.PI / 180), c = Math.cos(a * Math.PI / 180), l = a % 90 ? (a % 30 ? 3 : 5) : 8; fix += `<line x1="${C + Ro * s}" y1="${C - Ro * c}" x2="${C + (Ro + l) * s}" y2="${C - (Ro + l) * c}" stroke="var(--muted)" stroke-width="${a % 90 ? 0.7 : 1.4}"/>`; }
+  ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].forEach((n, i) => { const a = i * 45 * Math.PI / 180, big = i % 2 === 0, r = Ro + (big ? 22 : 17); fix += `<text x="${C + r * Math.sin(a)}" y="${C - r * Math.cos(a) + (big ? 5 : 3.5)}" text-anchor="middle" font-size="${big ? 14 : 9}" font-weight="${big ? 600 : 400}" style="fill:var(--${big ? 'ink' : 'muted'})">${LANG === 'es' ? n.replace('W', 'O') : n}</text>`; });
+  for (let a = 0; a < 360; a += 30) { const s = Math.sin(a * Math.PI / 180), c = Math.cos(a * Math.PI / 180), x = C + (R + 14) * s, y = C - (R + 14) * c;
+    inn += `<line x1="${C}" y1="${C}" x2="${C + R * s}" y2="${C - R * c}" stroke="var(--line)" stroke-width="${a % 90 ? 0.6 : 1}"/><text class="wl" data-x="${x}" data-y="${y}" x="${x}" y="${y + 4}" transform="rotate(${-rot} ${x} ${y})" text-anchor="middle" font-size="${a ? 10.5 : 12}" font-weight="${a ? 400 : 600}" style="fill:var(--${a ? 'muted' : 'hot'})">${a}°</text>`; }
+  inn += `<path d="M${C - 5},${C - Ro + 1} L${C + 5},${C - Ro + 1} L${C},${C - Ro - 7} Z" fill="var(--hot)"/><circle cx="${C}" cy="${C}" r="${R}" fill="transparent" stroke="var(--line)"/>`;
+  return `<svg viewBox="0 0 440 440" class="wheel" role="img" aria-label="${label || ''}" data-rot="${rot}"><title>${t('wheelHint')}</title><g>${fix}</g><g class="wrot" transform="rotate(${rot} ${C} ${C})">${inn}<g transform="rotate(${-rot} ${C} ${C})">${turnHtml}</g></g>${fixedHtml}<text class="wread" x="6" y="14" font-size="10.5" style="fill:var(--muted)">${t('wheelRead', num(rot, 0))}</text></svg>`;
+}
+function wheelSet(svg, rot) {
+  const { C } = WH; svg.querySelector('.wrot').setAttribute('transform', `rotate(${rot} ${C} ${C})`);
+  svg.querySelectorAll('.wl').forEach(e => e.setAttribute('transform', `rotate(${-rot} ${e.dataset.x} ${e.dataset.y})`));
+  svg.querySelector('.wread').textContent = t('wheelRead', num(rot, 0));
+}
+
 /* ---------- polar pattern ---------- */
 function renderPattern(d0) {
   const d = Object.create(d0); d.dual = d0.dual && d0.solo === 'both';
   const main = d.dual ? d.dualOut.pat : d.patSingle, ref = d.dual ? d.patSingle : d.patIdeal, st = d.dual ? d.dualOut.st : d.stSingle;
   const showRef = d.dual || d.useHyb;
-  const top = Math.ceil(Math.max(...main, ...(showRef ? ref : [-99])) + 0.01), R = 150, C = 200, span = 30;
+  const top = Math.ceil(Math.max(...main, ...(showRef ? ref : [-99])) + 0.01), { R, C } = WH, span = 30;
   const rad = v => R * Math.max(0, (v - (top - span)) / span);
   const path = p => p.map((v, i) => { const a = i * 360 / p.length * Math.PI / 180, r = rad(v); return (i ? 'L' : 'M') + P2(C + r * Math.sin(a), C - r * Math.cos(a)); }).join('') + 'Z';
-  let g = '';
-  [0, 10, 20].forEach(x => { g += `<circle cx="${C}" cy="${C}" r="${rad(top - x)}" fill="none" stroke="var(--line)"/><text x="${C + 3}" y="${C - rad(top - x) + 12}" font-size="10" fill="var(--muted)" ${halo}>${top - x} dB</text>`; });
-  for (let a = 0; a < 360; a += 30) {
-    const s = Math.sin(a * Math.PI / 180), c = Math.cos(a * Math.PI / 180);
-    g += `<line x1="${C}" y1="${C}" x2="${C + R * s}" y2="${C - R * c}" stroke="var(--line)" stroke-width="${a % 90 ? 0.6 : 1}"/><text x="${C + (R + 16) * s}" y="${C - (R + 16) * c + 4}" text-anchor="middle" font-size="11" fill="var(--muted)">${a % 90 ? a + '°' : 'NESW'[a / 90]}</text>`;
-  }
+  let g = '', fx = '';
+  [0, 10, 20].forEach(x => { g += `<circle cx="${C}" cy="${C}" r="${rad(top - x)}" fill="none" stroke="var(--line)"/>`; fx += `<text x="${C + 3}" y="${C - rad(top - x) + 12}" font-size="10" fill="var(--muted)" pointer-events="none" ${halo}>${top - x} dB</text>`; });
   if (showRef) g += `<path d="${path(ref)}" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5 4"/>`;
   g += `<path d="${path(main)}" fill="var(--hot)" fill-opacity="0.13" stroke="var(--hot)" stroke-width="2.4" stroke-linejoin="round"/>`;
   const b = d.beamAz * Math.PI / 180, rb = rad(st.fwd);
   g += `<circle cx="${C + rb * Math.sin(b)}" cy="${C - rb * Math.cos(b)}" r="4.5" fill="var(--hot)" stroke="var(--panel)" stroke-width="1.5"/>`;
-  $('polar').innerHTML = `<svg viewBox="0 0 400 400" role="img" aria-label="${t('hPat')}">${g}</svg>`;
+  $('polar').innerHTML = wheel(d0.az1, fx, g, t('hPat'));
   $('patSub').innerHTML = t('patSub', num(d.s.elev, 0)) + (d0.dual && d0.solo !== 'both' ? ` · <span class="pill warn">${t('patSolo', d0.solo)}</span>` : '');
-  $('patLegend').innerHTML = `<span><i></i>${t(d.dual ? 'lgDual' : 'lgReal')}</span>` + (showRef ? `<span><i class="dash"></i>${t(d.dual ? 'lgOne' : 'lgIdeal')}</span>` : '');
+  $('patLegend').innerHTML = `<span><i></i>${t(d.dual ? 'lgDual' : 'lgReal')}</span>` + (showRef ? `<span><i class="dash"></i>${t(d.dual ? 'lgOne' : 'lgIdeal')}</span>` : '') + `<span class="muted noprint">${t('wheelHint')}</span>`;
   const o = d.dual ? d.stSingle : d.stIdeal, head = [[t('pQty')], [t(d.dual ? 'lgDual' : 'lgReal'), 1]];
   if (showRef) head.push([t(d.dual ? 'lgOne' : 'lgIdeal'), 1]);
   const r4 = (lab, f) => [lab, f(st)].concat(showRef ? [f(o)] : []);
@@ -703,14 +717,13 @@ function necStart() {
   }).catch(e => { NEC.err = (typeof WebAssembly === 'undefined' || /WebAssembly|wasm|CSP|unsafe-eval/i.test(String(e))) ? t('nNoWasm') : t('nErr', String(e.message || e)); })
     .then(() => { NEC.running = false; if (last) renderNec(last); });
 }
-function necPolar(series, beamAz) {
-  const R = 150, C = 200, span = 30, rad = v => R * Math.max(0, (v + span) / span);
-  let g = '';
-  [0, -10, -20].forEach(x => { g += `<circle cx="${C}" cy="${C}" r="${rad(x)}" fill="none" stroke="var(--line)"/><text x="${C + 3}" y="${C - rad(x) + 12}" font-size="10" fill="var(--muted)" ${halo}>${x} dB</text>`; });
-  for (let a = 0; a < 360; a += 30) { const s = Math.sin(a * Math.PI / 180), c = Math.cos(a * Math.PI / 180); g += `<line x1="${C}" y1="${C}" x2="${C + R * s}" y2="${C - R * c}" stroke="var(--line)" stroke-width="${a % 90 ? 0.6 : 1}"/><text x="${C + (R + 16) * s}" y="${C - (R + 16) * c + 4}" text-anchor="middle" font-size="11" fill="var(--muted)">${a % 90 ? a + '°' : 'NESW'[a / 90]}</text>`; }
+function necPolar(series, beamAz, rot) {
+  const { R, C } = WH, span = 30, rad = v => R * Math.max(0, (v + span) / span);
+  let g = '', fx = '';
+  [0, -10, -20].forEach(x => { g += `<circle cx="${C}" cy="${C}" r="${rad(x)}" fill="none" stroke="var(--line)"/>`; fx += `<text x="${C + 3}" y="${C - rad(x) + 12}" font-size="10" fill="var(--muted)" pointer-events="none" ${halo}>${x} dB</text>`; });
   series.forEach(sr => { const mx = Math.max(...sr.p), n = sr.p.length; const d = sr.p.map((v, i) => { const a = i * 2 * Math.PI / n, r = rad(v - mx); return (i ? 'L' : 'M') + P2(C + r * Math.sin(a), C - r * Math.cos(a)); }).join('') + 'Z';
     g += sr.dash ? `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5 4"/>` : `<path d="${d}" fill="var(--hot)" fill-opacity="0.13" stroke="var(--hot)" stroke-width="2.4" stroke-linejoin="round"/>`; });
-  return `<svg viewBox="0 0 400 400" role="img">${g}</svg>`;
+  return wheel(rot, fx, g, '');
 }
 function necElevSvg(el) {
   const top = Math.ceil(Math.max(...el.map(x => Math.max(x.front, x.back))) + 0.01), R = 170, C = 200, B = 196, span = 30, rad = v => R * Math.max(0, (v - (top - span)) / span);
@@ -741,7 +754,7 @@ function renderNec(d) {
   const two = d.dual && d.solo === 'both', zero = [0, 1, 2, 3].map(() => cx(0));
   if (N === 8) { if (!d2.dual) return; const ph = d2.dualOut.active.phi; I = two ? d2.I.concat(d2.I.map(x => cmul(x, cpol(1, -ph)))) : d.solo === 'A' ? d2.I.concat(zero) : zero.concat(d2.I); } else if (d2.dual) return;
   const c = necCombine(r.parsed, Zc, I, d2.beamAz), st = patternStats(c.az, d2.beamAz), cs = two ? d.dualOut.st : d.stSingle, cp = two ? d.dualOut.pat : d.patSingle;
-  $('necPolar').innerHTML = necPolar([{ p: cp, dash: 1 }, { p: c.az }], d2.beamAz);
+  $('necPolar').innerHTML = necPolar([{ p: cp, dash: 1 }, { p: c.az }], d2.beamAz, d.az1);
   $('necLegend').innerHTML = `<span><i></i>${t('nLgN')}</span><span><i class="dash"></i>${t('nLgC')}</span><span>${t('nNorm')}</span>`;
   $('necElev').innerHTML = necElevSvg(c.el);
   const rowsT = [[t('nGain', num(d.s.elev, 0)), num(cs.fwd, 1) + ' dB*', num(st.fwd, 1) + ' dBi'], [t('nPeak'), '—', num(c.peak, 1) + ' dBi'], [t('nToa'), '—', c.toa + '°'],
@@ -1002,6 +1015,20 @@ function init() {
   $('btnSug').addEventListener('click', e => { $('dualD').value = e.currentTarget.dataset.d; render(); });
   $('necCard').addEventListener('input', e => { if (e.target.id !== 'necDeck' && last) renderNec(last); });
   $('gR').addEventListener('input', () => { if (last) renderGuide(last); });
+  /* drag the compass wheels to set the array orientation */
+  let wd = null;
+  const wAng = (svg, e) => { const b = svg.getBoundingClientRect(); return Math.atan2(e.clientX - (b.left + b.width / 2), -(e.clientY - (b.top + b.height / 2))) * 180 / Math.PI; };
+  document.addEventListener('pointerdown', e => {
+    const svg = e.target.closest && e.target.closest('svg.wheel'); if (!svg || e.button > 0) return;
+    const b = svg.getBoundingClientRect(), rr = Math.hypot(e.clientX - (b.left + b.width / 2), e.clientY - (b.top + b.height / 2)) / (b.width / 2);
+    if (rr > (WH.R + 30) / WH.C || rr < 0.06) return;
+    wd = { svg, a0: wAng(svg, e), r0: +svg.dataset.rot, rot: +svg.dataset.rot, id: e.pointerId }; svg.classList.add('drag'); try { svg.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault();
+  });
+  document.addEventListener('pointermove', e => { if (!wd || e.pointerId !== wd.id) return; wd.rot = Math.round(norm360(wd.r0 + wAng(wd.svg, e) - wd.a0)) % 360; document.querySelectorAll('svg.wheel').forEach(w => wheelSet(w, wd.rot)); });
+  const wEnd = e => { if (!wd || e.pointerId !== wd.id) return; const w = wd; wd = null; w.svg.classList.remove('drag'); if (w.rot === w.r0) return;
+    const dual = last && last.dual, el = $(dual ? 'baseAz' : 'az1'), delta = w.rot - w.r0, had = !!NEC.res && !$('necOut').hidden;
+    el.value = Math.round(norm360((dual ? +el.value || 0 : w.r0) + delta)) % 360; render(); if (had && !NEC.running) necStart(); };
+  document.addEventListener('pointerup', wEnd); document.addEventListener('pointercancel', wEnd);
   $('necRun').addEventListener('click', necStart);
   $('necRaw').addEventListener('click', necRawRun);
   $('necCopy').addEventListener('click', () => { const ta = $('necDeck'); try { navigator.clipboard.writeText(ta.value).catch(() => { ta.select(); }); } catch (e) { ta.select(); } });

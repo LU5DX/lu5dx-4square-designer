@@ -126,3 +126,8 @@ footer a { color: var(--accent); }
 
 .vsep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
 button.btn.mode.on { background: var(--accent); border-color: var(--accent); }
+
+svg.wheel { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+svg.wheel.drag { cursor: grabbing; }
+svg.wheel .wrot { transition: none; }
+@media print { svg.wheel { cursor: default; } }
