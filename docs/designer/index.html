@@ -1073,8 +1073,10 @@ const S = {
   gFeed: ['Sistema de enfase', 'Phasing system'], fHybrid: ['Híbrido 90°', '90° hybrid'], fLnet: ['Red L optimizada', 'Optimised L network'],
   coaxA: ['Coaxial de las líneas a los elementos', 'Coax for the element lines'], coaxB: ['Coaxial de la línea de 180° y de retardo', 'Coax for the 180° and delay lines'],
   z0: ['Z0 (Ω)', 'Z0 (Ω)'], vf: ['Factor de velocidad', 'Velocity factor'], custom: ['Otro (cargar Z0 y VF)', 'Other (enter Z0 and VF)'],
-  wheelHint: ['Arrastrá la rueda para orientar el array. Escala interior: grados del array (0° = dirección 1). Letras de afuera: rumbo geográfico.', 'Drag the wheel to orient the array. Inner scale: array degrees (0° = direction 1). Outer letters: true bearing.'], wheelRead: ['0° del array → {0}° geográfico', 'array 0° → {0}° true'],
-  gOrient: ['Orientación', 'Orientation'], az1: ['Azimut de la dirección 1 (°)', 'Azimuth of direction 1 (°)'], baseAz: ['Azimut del eje entre arrays (°)', 'Azimuth of the axis between arrays (°)'],
+  wheelHint: ['Arrastrá la rueda para orientar el array sobre el terreno. Escala interior y botones: grados del array (0° = diagonal de la vertical 1). Letras de afuera: rumbo geográfico.', 'Drag the wheel to orient the array on the ground. Inner scale and buttons: array degrees (0° = the diagonal through vertical 1). Outer letters: true bearing.'],
+  wheelHintD: ['Arrastrá la rueda para orientar el sistema sobre el terreno. Escala interior y botones: grados del array (0° = perpendicular al eje entre los dos arrays, la dirección de mayor ganancia). Letras de afuera: rumbo geográfico.', 'Drag the wheel to orient the system on the ground. Inner scale and buttons: array degrees (0° = square to the axis between the two arrays, the highest-gain direction). Outer letters: true bearing.'],
+  wheelRead: ['0° del array → {0}° geográfico', 'array 0° → {0}° true'],
+  gOrient: ['Orientación', 'Orientation'], az1: ['Rumbo geográfico del 0° del array (°)', 'True bearing of array 0° (°)'], baseAz: ['Azimut del eje entre arrays (°)', 'Azimuth of the axis between arrays (°)'],
   rot: ['Giro de cada 4 Square respecto del eje', 'Rotation of each 4 Square against the axis'], rot0: ['Diagonal sobre el eje', 'Diagonal on axis'], rot45: ['Lado sobre el eje (45°)', 'Side on axis (45°)'],
   dualD: ['Separación entre centros (λ)', 'Centre-to-centre spacing (λ)'], sug: ['Usar la separación sugerida: {0} λ', 'Use suggested spacing: {0} λ'],
   gAdv: ['Avanzado', 'Advanced'], sideFrac: ['Lado del cuadro (λ)', 'Side of the square (λ)'], kEl: ['Factor de acortamiento del elemento', 'Element shortening factor'],
@@ -1297,7 +1299,7 @@ const S = {
   rnSlopeUp: ['Radiales que suben desde el punto de alimentación: bajan algo la resistencia de base. Se modelan como un tramo recto entre las dos alturas.', 'Radials rising from the feed point: they lower base resistance somewhat. They are modelled as a straight run between the two heights.'],
   rnTipLow: ['Los extremos de los radiales quedan a {0}: tienen alta tensión de RF y están al alcance de personas y animales. Subirlos a 2,5 m o más, o cercar la zona.', 'The radial tips sit at {0}: they carry high RF voltage and are within reach of people and animals. Raise them to 2.5 m or more, or fence the area.'],
   hintTip: ['Vacío: radiales horizontales. Menor que la del punto de alimentación: pendiente hacia abajo.', 'Empty: level radials. Lower than the feed point: sloping down.'],
-  mEl: ['Dirección 1 a {0}°', 'Direction 1 at {0}°'], nLab: ['N', 'N']
+  mEl: ['0° del array a {0}° geográfico', 'array 0° at {0}° true'], nLab: ['N', 'N']
 };
 const LISTS = {
   pre: [
@@ -1433,7 +1435,7 @@ function renderPlan(d) {
   if (d.elevated || !d.dual) g += dimLine(rp, re, 14, fmtLen(d.radLen));
   if (d.dual) { const c0 = PT(d.centers[0]), c1 = PT(d.centers[1]); g += `<line x1="${c0[0]}" y1="${c0[1]}" x2="${c1[0]}" y2="${c1[1]}" stroke="var(--ink)" stroke-dasharray="12 3 2 3"/>` + dimLine(c0, c1, -(d.r + d.radLen * 0.55) * sc * (d.s.rot ? 0.8 : 1), fmtLen(d.dualOut.D) + ' · ' + num(d.s.dualD, 2) + ' λ'); }
   g += `<g transform="translate(${W - 34},40)"><line x1="0" y1="16" x2="0" y2="-14" stroke="var(--ink)" stroke-width="1.6"/><polygon points="0,-22 -5,-10 5,-10" fill="var(--ink)"/><text x="0" y="30" text-anchor="middle" font-size="12">${t('nLab')}</text></g>`;
-  g += `<text x="14" y="${H - 14}" font-size="12" fill="var(--hot)" ${halo}>→ ${num(d.beamAz, 0)}°</text>`;
+  g += `<text x="14" y="${H - 14}" font-size="12" fill="var(--hot)" ${halo}>→ ${relAz(d, d.beamAz)}° (${geoTxt(d.beamAz)})</text>`;
   $('plan').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('hPlan')}">${g}</svg>`;
   const fx = Math.max(...pts.map(p => p[0])) - Math.min(...pts.map(p => p[0])) + 2 * d.radProj, fy = Math.max(...pts.map(p => p[1])) - Math.min(...pts.map(p => p[1])) + 2 * d.radProj;
   const body = [[t('dSide'), fmtLen(d.side), num(d.s.sideFrac, 3) + ' λ'], [t('dDiag'), fmtLen(d.diag), num(d.diag / d.lam, 3) + ' λ'], [t('dCtr'), fmtLen(d.r), num(d.r / d.lam, 3) + ' λ'],
@@ -1442,9 +1444,9 @@ function renderPlan(d) {
   if (d.dual) body.push([t('dSep'), fmtLen(d.dualOut.D), num(d.s.dualD, 2) + ' λ']);
   body.push([t('dFoot'), fmtLen(fx) + ' × ' + fmtLen(fy), '']);
   $('dimTable').innerHTML = rows([[t('rItem')], [t('cVal'), 1], ['λ', 1]], body);
-  $('planNote').innerHTML = `<p class="note">${d.corner ? t('planNote', d.grpA[1] + 1, d.grpA[0] + 1, num(d.beamAz, 0)) : t('planNoteS', d.grpB.map(k => k + 1).join(' + '), d.grpA.map(k => k + 1).join(' + '), num(d.beamAz, 0))}</p>` + (d.elevated ? `<p class="note warn" style="margin-top:8px">${t('elevCross')}</p>` : (busSet(d).length ? `<p class="note" style="margin-top:8px">${t('busNote')}</p>` : ''));
+  $('planNote').innerHTML = `<p class="note">${d.corner ? t('planNote', d.grpA[1] + 1, d.grpA[0] + 1, relAz(d, d.beamAz)) : t('planNoteS', d.grpB.map(k => k + 1).join(' + '), d.grpA.map(k => k + 1).join(' + '), relAz(d, d.beamAz))}</p>` + (d.elevated ? `<p class="note warn" style="margin-top:8px">${t('elevCross')}</p>` : (busSet(d).length ? `<p class="note" style="margin-top:8px">${t('busNote')}</p>` : ''));
   $('plan').parentElement.classList.toggle('wide', d.dual);
-  const dirHtml = d.dirList.map(k => `<button type="button" class="btn${k === d.dir ? ' on' : ''}" data-dir="${k}">${num(norm360(d.az1 + 45 * k), 0)}°</button>`).join('');
+  const dirHtml = d.dirList.slice().sort((a, b) => relAz(d, d.az1 + 45 * a) - relAz(d, d.az1 + 45 * b)).map(k => `<button type="button" class="btn${k === d.dir ? ' on' : ''}" data-dir="${k}" title="${geoTxt(d.az1 + 45 * k)}">${relAz(d, d.az1 + 45 * k)}°</button>`).join('');
   const modeHtml = [['both', 'A + B'], ['A', t('mA')], ['B', t('mB')]].map(m => `<button type="button" class="btn mode${d.solo === m[0] ? ' on' : ''}" data-solo="${m[0]}">${m[1]}</button>`).join('');
   document.querySelectorAll('.dirBtns').forEach(e => { e.innerHTML = (d.dual && !e.classList.contains('noMode') ? modeHtml + '<span class="vsep"></span>' : '') + dirHtml; });
   document.querySelectorAll('.modeBtns').forEach(e => { e.innerHTML = modeHtml; });
@@ -1493,15 +1495,20 @@ function render3d(d) {
 }
 
 /* ---------- rotatable compass wheel ---------- */
+/* Array degrees: 0° is the array's own reference (single: the diagonal through element 1; dual: square to the axis
+   between arrays, the highest-gain direction). Direction labels use array degrees; true bearings live on the wheel. */
+const refAz = d => d.s.mode === 'dual' ? norm360(d.s.baseAz - 90) : d.az1;
+const relAz = (d, az) => Math.round(norm360(az - refAz(d))) % 360;
+const geoTxt = az => `${num(norm360(az), 0)}° ${LANG === 'es' ? 'geográfico' : 'true'}`;
 const WH = { C: 220, R: 150 };
-function wheel(rot, fixedHtml, turnHtml, label) {
+function wheel(rot, fixedHtml, turnHtml, label, dd) {
   const { C, R } = WH, Ro = R + 28; let fix = `<circle cx="${C}" cy="${C}" r="${Ro}" fill="none" stroke="var(--line)"/>`, inn = '';
   for (let a = 0; a < 360; a += 10) { const s = Math.sin(a * Math.PI / 180), c = Math.cos(a * Math.PI / 180), l = a % 90 ? (a % 30 ? 3 : 5) : 8; fix += `<line x1="${C + Ro * s}" y1="${C - Ro * c}" x2="${C + (Ro + l) * s}" y2="${C - (Ro + l) * c}" stroke="var(--muted)" stroke-width="${a % 90 ? 0.7 : 1.4}"/>`; }
   ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'].forEach((n, i) => { const a = i * 45 * Math.PI / 180, big = i % 2 === 0, r = Ro + (big ? 22 : 17); fix += `<text x="${C + r * Math.sin(a)}" y="${C - r * Math.cos(a) + (big ? 5 : 3.5)}" text-anchor="middle" font-size="${big ? 14 : 9}" font-weight="${big ? 600 : 400}" style="fill:var(--${big ? 'ink' : 'muted'})">${LANG === 'es' ? n.replace('W', 'O') : n}</text>`; });
   for (let a = 0; a < 360; a += 30) { const s = Math.sin(a * Math.PI / 180), c = Math.cos(a * Math.PI / 180), x = C + (R + 14) * s, y = C - (R + 14) * c;
     inn += `<line x1="${C}" y1="${C}" x2="${C + R * s}" y2="${C - R * c}" stroke="var(--line)" stroke-width="${a % 90 ? 0.6 : 1}"/><text class="wl" data-x="${x}" data-y="${y}" x="${x}" y="${y + 4}" transform="rotate(${-rot} ${x} ${y})" text-anchor="middle" font-size="${a ? 10.5 : 12}" font-weight="${a ? 400 : 600}" style="fill:var(--${a ? 'muted' : 'hot'})">${a}°</text>`; }
   inn += `<path d="M${C - 5},${C - Ro + 1} L${C + 5},${C - Ro + 1} L${C},${C - Ro - 7} Z" fill="var(--hot)"/><circle cx="${C}" cy="${C}" r="${R}" fill="transparent" stroke="var(--line)"/>`;
-  return `<svg viewBox="0 0 440 440" class="wheel" role="img" aria-label="${label || ''}" data-rot="${rot}"><title>${t('wheelHint')}</title><g>${fix}</g><g class="wrot" transform="rotate(${rot} ${C} ${C})">${inn}<g transform="rotate(${-rot} ${C} ${C})">${turnHtml}</g></g>${fixedHtml}<text class="wread" x="6" y="14" font-size="10.5" style="fill:var(--muted)">${t('wheelRead', num(rot, 0))}</text></svg>`;
+  return `<svg viewBox="0 0 440 440" class="wheel" role="img" aria-label="${label || ''}" data-rot="${rot}"><title>${t(dd && dd.s.mode === 'dual' ? 'wheelHintD' : 'wheelHint')}</title><g>${fix}</g><g class="wrot" transform="rotate(${rot} ${C} ${C})">${inn}<g transform="rotate(${-rot} ${C} ${C})">${turnHtml}</g></g>${fixedHtml}<text class="wread" x="6" y="14" font-size="10.5" style="fill:var(--muted)">${t('wheelRead', num(rot, 0))}</text></svg>`;
 }
 function wheelSet(svg, rot) {
   const { C } = WH; svg.querySelector('.wrot').setAttribute('transform', `rotate(${rot} ${C} ${C})`);
@@ -1523,9 +1530,9 @@ function renderPattern(d0) {
   g += `<path d="${path(main)}" fill="var(--hot)" fill-opacity="0.13" stroke="var(--hot)" stroke-width="2.4" stroke-linejoin="round"/>`;
   const b = d.beamAz * Math.PI / 180, rb = rad(st.fwd);
   g += `<circle cx="${C + rb * Math.sin(b)}" cy="${C - rb * Math.cos(b)}" r="4.5" fill="var(--hot)" stroke="var(--panel)" stroke-width="1.5"/>`;
-  $('polar').innerHTML = wheel(d0.az1, fx, g, t('hPat'));
+  $('polar').innerHTML = wheel(refAz(d0), fx, g, t('hPat'), d0);
   $('patSub').innerHTML = t('patSub', num(d.s.elev, 0)) + (d0.dual && d0.solo !== 'both' ? ` · <span class="pill warn">${t('patSolo', d0.solo)}</span>` : '');
-  $('patLegend').innerHTML = `<span><i></i>${t(d.dual ? 'lgDual' : 'lgReal')}</span>` + (showRef ? `<span><i class="dash"></i>${t(d.dual ? 'lgOne' : 'lgIdeal')}</span>` : '') + `<span class="muted noprint">${t('wheelHint')}</span>`;
+  $('patLegend').innerHTML = `<span><i></i>${t(d.dual ? 'lgDual' : 'lgReal')}</span>` + (showRef ? `<span><i class="dash"></i>${t(d.dual ? 'lgOne' : 'lgIdeal')}</span>` : '') + `<span class="muted noprint">${t(d0.s.mode === 'dual' ? 'wheelHintD' : 'wheelHint')}</span>`;
   const o = d.dual ? d.stSingle : d.stIdeal, head = [[t('pQty')], [t(d.dual ? 'lgDual' : 'lgReal'), 1]];
   if (showRef) head.push([t(d.dual ? 'lgOne' : 'lgIdeal'), 1]);
   const r4 = (lab, f) => [lab, f(st)].concat(showRef ? [f(o)] : []);
@@ -1541,7 +1548,7 @@ function renderPattern(d0) {
   s += `<polyline points="${sc.map(x => P2(X(x.D), Y(x.sel))).join(' ')}" fill="none" stroke="var(--hot)" stroke-width="2.2"/>`;
   if (d.s.dualD >= 0.3 && d.s.dualD <= 2) { const x = X(d.s.dualD), y = Y(st.fwd), right = x < W - 90;
     s += `<line x1="${x}" x2="${x}" y1="${tp}" y2="${H - bt}" stroke="var(--hot)" stroke-width="1"/><circle cx="${x}" cy="${y}" r="5" fill="var(--hot)" stroke="var(--panel)" stroke-width="1.5"/><text x="${x + (right ? 9 : -9)}" y="${y - 8}" text-anchor="${right ? 'start' : 'end'}" font-size="11" font-weight="500" ${halo}>${num(st.fwd, 1)} dB</text>`; }
-  $('scanBox').innerHTML = `<h3>${t('scanT')} (dB)</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('scanT')}">${s}</svg><p class="small muted">${t('scanL', num(d0.beamAz, 0))}</p>`;
+  $('scanBox').innerHTML = `<h3>${t('scanT')} (dB)</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('scanT')}">${s}</svg><p class="small muted">${t('scanL', relAz(d0, d0.beamAz))}</p>`;
 }
 
 /* ---------- schematics ---------- */
@@ -1594,7 +1601,7 @@ function renderSchem(d) {
   }
   $('schem').innerHTML = `<svg viewBox="0 0 780 400" role="img" aria-label="${t(d.useHyb ? 'feedH' : 'feedL')}">${g}</svg>`;
   $('hFeedT').textContent = t(d.useHyb ? 'feedH' : 'feedL');
-  $('feedDir').textContent = t(d.corner ? 'fdC' : 'fdS', num(d.beamAz, 0));
+  $('feedDir').textContent = t(d.corner ? 'fdC' : 'fdS', relAz(d, d.beamAz));
 }
 function warn50(d) {
   if (!d.useHyb || d.cA.z0 >= 65) return '';
@@ -1674,13 +1681,13 @@ function renderCtl(d) {
     g += ln([[430, Y], [480, Y]], true) + sk.coax(480, 600, Y, (d.nQ === 1 ? 'λ/4' : '3λ/4') + ' · ' + d.cA.z0 + ' Ω', '') + sk.w([[600, Y], [640, Y]]) + sk.ant(670, Y, ...elLab(d, k));
   });
   $('ctlSchem').innerHTML = `<svg viewBox="0 0 780 400" role="img" aria-label="${t('hCtl')}">${g}</svg>`;
-  $('ctlSub').textContent = t('ctlSub', num(d.beamAz, 0));
+  $('ctlSub').textContent = t('ctlSub', relAz(d, d.beamAz));
   let diodes = 0;
   const body = d.dirList.map(dd => { const s = L.state(dd), n = s.reduce((x, y) => x + y, 0); diodes += n;
-    return [(dd === d.dir ? '<span class="pill hot">' : '<span>') + num(norm360(d.az1 + 45 * dd), 0) + '°</span>'].concat(s.map(x => x ? '<b>1</b>' : '<span class="muted">0</span>'), [n]); });
+    return [(dd === d.dir ? '<span class="pill hot">' : '<span>') + relAz(d, d.az1 + 45 * dd) + '°</span>'].concat(s.map(x => x ? '<b>1</b>' : '<span class="muted">0</span>'), [n]); });
   const cols = ['K1', 'K2', 'K3', 'K4', 'K5·K6', 'K7·K8'];
   $('ctlTable').innerHTML = rows([[t('ctDir')]].concat(cols.map(c => [c, 1]), [[t('ctOn'), 1]]), body);
-  $('ctlNotes').innerHTML = [t('ctN0'), t('ctN1', num(norm360(d.az1 + 45 * d.dirList[0]), 0)), t('ctN2', d.dirList.length, diodes), t('ctN3'), t('nInv'), t('ctN5')].map(x => `<p class="note">${x}</p>`).join('');
+  $('ctlNotes').innerHTML = [t('ctN0'), t('ctN1', relAz(d, d.az1 + 45 * d.dirList[0])), t('ctN2', d.dirList.length, diodes), t('ctN3'), t('nInv'), t('ctN5')].map(x => `<p class="note">${x}</p>`).join('');
   // controller block diagram
   const B = (x, y, w, a, b2, on) => `<rect x="${x}" y="${y}" width="${w}" height="46" rx="4" fill="var(--panel)" stroke="${on ? hot : ink}" stroke-width="1.6"/><text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" font-size="12" font-weight="500">${a}</text><text x="${x + w / 2}" y="${y + 35}" text-anchor="middle" font-size="10" fill="${mut}">${b2 || ''}</text>`;
   const ar = pts => sk.w(pts) + (() => { const p = pts[pts.length - 1], q = pts[pts.length - 2], dx = Math.sign(p[0] - q[0]), dy = Math.sign(p[1] - q[1]); return `<polygon points="${p[0]},${p[1]} ${p[0] - 7 * dx - 4 * dy},${p[1] - 7 * dy - 4 * dx} ${p[0] - 7 * dx + 4 * dy},${p[1] - 7 * dy + 4 * dx}" fill="${ink}"/>`; })();
@@ -1754,13 +1761,13 @@ function necStart() {
   }).catch(e => { NEC.err = (typeof WebAssembly === 'undefined' || /WebAssembly|wasm|CSP|unsafe-eval/i.test(String(e))) ? t('nNoWasm') : t('nErr', String(e.message || e)); })
     .then(() => { NEC.running = false; if (last) renderNec(last); });
 }
-function necPolar(series, beamAz, rot) {
+function necPolar(series, beamAz, rot, dd) {
   const { R, C } = WH, span = 30, rad = v => R * Math.max(0, (v + span) / span);
   let g = '', fx = '';
   [0, -10, -20].forEach(x => { g += `<circle cx="${C}" cy="${C}" r="${rad(x)}" fill="none" stroke="var(--line)"/>`; fx += `<text x="${C + 3}" y="${C - rad(x) + 12}" font-size="10" fill="var(--muted)" pointer-events="none" ${halo}>${x} dB</text>`; });
   series.forEach(sr => { const mx = Math.max(...sr.p), n = sr.p.length; const d = sr.p.map((v, i) => { const a = i * 2 * Math.PI / n, r = rad(v - mx); return (i ? 'L' : 'M') + P2(C + r * Math.sin(a), C - r * Math.cos(a)); }).join('') + 'Z';
     g += sr.dash ? `<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5 4"/>` : `<path d="${d}" fill="var(--hot)" fill-opacity="0.13" stroke="var(--hot)" stroke-width="2.4" stroke-linejoin="round"/>`; });
-  return wheel(rot, fx, g, '');
+  return wheel(rot, fx, g, '', dd);
 }
 function necElevSvg(el) {
   const top = Math.ceil(Math.max(...el.map(x => Math.max(x.front, x.back))) + 0.01), R = 170, C = 200, B = 196, span = 30, rad = v => R * Math.max(0, (v - (top - span)) / span);
@@ -1791,7 +1798,7 @@ function renderNec(d) {
   const two = d.dual && d.solo === 'both', zero = [0, 1, 2, 3].map(() => cx(0));
   if (N === 8) { if (!d2.dual) return; const ph = d2.dualOut.active.phi; I = two ? d2.I.concat(d2.I.map(x => cmul(x, cpol(1, -ph)))) : d.solo === 'A' ? d2.I.concat(zero) : zero.concat(d2.I); } else if (d2.dual) return;
   const c = necCombine(r.parsed, Zc, I, d2.beamAz), st = patternStats(c.az, d2.beamAz), cs = two ? d.dualOut.st : d.stSingle, cp = two ? d.dualOut.pat : d.patSingle;
-  $('necPolar').innerHTML = necPolar([{ p: cp, dash: 1 }, { p: c.az }], d2.beamAz, d.az1);
+  $('necPolar').innerHTML = necPolar([{ p: cp, dash: 1 }, { p: c.az }], d2.beamAz, refAz(d), d);
   $('necLegend').innerHTML = `<span><i></i>${t('nLgN')}</span><span><i class="dash"></i>${t('nLgC')}</span><span>${t('nNorm')}</span>`;
   $('necElev').innerHTML = necElevSvg(c.el);
   const rowsT = [[t('nGain', num(d.s.elev, 0)), num(cs.fwd, 1) + ' dB*', num(st.fwd, 1) + ' dBi'], [t('nPeak'), '—', num(c.peak, 1) + ' dBi'], [t('nToa'), '—', c.toa + '°'],
@@ -1904,13 +1911,13 @@ function renderDual(d) {
     + P(`M604,${yB} H636`, botLive) + ins(636, yB, 'K5', st[5], botLive, t('mpL', 2) + (grp[1] ? ' · ' + num(grp[1].elec, 0) + '°' : ''), grp[1] ? fmtLen(grp[1].len) : '—') + P(`M700,${yB} H726`, botLive);
   g += lbl(616, yA - 8, t('mpDir'), false) + lbl(620, yB - 48, t('mpDly'), false);
   g += swp(726, yA, yB, 'K6b', st[6], topLive, botLive) + P(`M782,${yA} H800`, useA) + P(`M782,${yB} H800`, useB);
-  g += sk.box(800, yA - 22, 84, 44, 'A', useA ? num(d.beamAz, 0) + '°' : '—') + sk.box(800, yB - 22, 84, 44, 'B', useB ? num(d.beamAz, 0) + '°' : '—');
-  const now = both ? t('mpNowB', num(a.az, 0), a.elec > 0 ? t('bIn', num(a.elec, 0), fmtLen(a.len), t('arr', a.lag)) : t('bNo')) : t('mpNowS', d.solo, num(d.stSingle.fwd, 1));
+  g += sk.box(800, yA - 22, 84, 44, 'A', useA ? relAz(d, d.beamAz) + '°' : '—') + sk.box(800, yB - 22, 84, 44, 'B', useB ? relAz(d, d.beamAz) + '°' : '—');
+  const now = both ? t('mpNowB', relAz(d, a.az), a.elec > 0 ? t('bIn', num(a.elec, 0), fmtLen(a.len), t('arr', a.lag)) : t('bNo')) : t('mpNowS', d.solo, num(d.stSingle.fwd, 1));
   g += `<text x="10" y="382" font-size="12" fill="var(--hot)">${now}</text>`;
   $('dualSchem').innerHTML = `<svg viewBox="0 0 896 394" role="img" aria-label="${t('hDual')}">${g}</svg>`;
   const names = ['K1', 'K2', 'K3A', 'K3B', 'K4', 'K5', 'K6a·K6b'], cell = v => v ? '<b>1</b>' : '<span class="muted">0</span>', pill = (on, s) => (on ? '<span class="pill hot">' : '<span>') + s + '</span>';
   const tr = [[pill(d.solo === 'A', t('mA'))].concat([0, 0, 0, 0, 0, 0, 0].map(cell)), [pill(d.solo === 'B', t('mB'))].concat([0, 1, 0, 0, 0, 0, 0].map(cell))]
-    .concat(o.dirs.map(x => [pill(both && x.d === d.dir, 'A + B · ' + num(x.az, 0) + '°')].concat(stB(x).map(cell))));
+    .concat(o.dirs.map(x => [pill(both && x.d === d.dir, 'A + B · ' + relAz(d, x.az) + '°')].concat(stB(x).map(cell))));
   $('mpTable').innerHTML = rows([[t('mpMode')]].concat(names.map(n => [n, 1])), tr);
   $('mpNotes').innerHTML = [t('mpN1'), t('mpN2'), grp.length > 1 ? t('mpN3', num(grp[0].elec, 0), num(grp[1].elec, 0)) : grp.length ? t('mpN3b', num(grp[0].elec, 0)) : '', t('mpN7'), t('mpN4', num(d.Prate, 0)), t('mpN5'), t('mpN6', num(d.s.dualD, 2))].filter(Boolean).map(x => `<p class="note">${x}</p>`).join('');
   { // ---- control circuit ----
@@ -1930,7 +1937,7 @@ function renderDual(d) {
     c += tx(140, 50, 'D1–D8') + tx(140, 218, 'D9–D16') + tx(172, 134, t('mcDirBus'), 'text-anchor="end"');
     // matrix
     c += W1(`M214,${rowY(0)} V${rowY(o.dirs.length - 1)}`, 0, 3.2);
-    o.dirs.forEach((x, i) => { const act = both && x.d === d.dir; c += W1(`M214,${rowY(i)} H336`, act) + `<text x="208" y="${rowY(i) + 3.5}" text-anchor="end" font-size="9.5" fill="${act ? hot : mu}">${num(x.az, 0)}°</text>`; });
+    o.dirs.forEach((x, i) => { const act = both && x.d === d.dir; c += W1(`M214,${rowY(i)} H336`, act) + `<text x="208" y="${rowY(i) + 3.5}" text-anchor="end" font-size="9.5" fill="${act ? hot : mu}">${relAz(d, x.az)}°</text>`; });
     colX.forEach((x, j) => { const on = both && st[4 + j]; c += W1(`M${x},46 V${yS[j]} H400`, on) + `<text x="${x}" y="40" text-anchor="middle" font-size="10.5" fill="${on ? hot : ink}">${['K4', 'K5', 'K6'][j]}</text>`; });
     let nMat = 0;
     sts.forEach((s, i) => [4, 5, 6].forEach((b, j) => { if (s[b]) { nMat++; const act = both && o.dirs[i].d === d.dir; c += `<circle cx="${colX[j]}" cy="${rowY(i)}" r="4.2" fill="${act ? hot : acc}"/>`; } }));
@@ -1959,7 +1966,7 @@ function renderDual(d) {
   const per = {}; let gC = NaN, gS = NaN;
   o.dirs.forEach(x => { const q = x.d === d.dir ? d : computeDesign({ ...d.s, dir: x.d, noScan: true }); per[x.d] = q.dualOut.st; if (x.d % 2) gS = q.stSingle.fwd; else gC = q.stSingle.fwd; });
   $('dualTable').innerHTML = rows([[t('duDir')], [t('duKind')], [t('duPhi'), 1], [t('duLine'), 1], [t('tPhys'), 1], [t('duWhere')], [t('duG'), 1], [t('duFB'), 1], [t('duSL'), 1]],
-    o.dirs.map(x => [(x.d === d.dir ? '<span class="pill hot">' : '<span>') + num(x.az, 0) + '°</span>', t(x.kind), num(Math.abs(x.phi), 0) + '°', x.elec ? num(x.elec, 1) + '°' : '—', x.elec ? fmtLen(x.len) : '—', x.elec ? t('arr', x.lag) : t('none'), num(per[x.d].fwd, 1) + ' dB', num(per[x.d].fb, 1) + ' dB', num(per[x.d].side, 1) + ' dB']))
+    o.dirs.map(x => [(x.d === d.dir ? '<span class="pill hot">' : '<span>') + relAz(d, x.az) + '°</span>', t(x.kind), num(Math.abs(x.phi), 0) + '°', x.elec ? num(x.elec, 1) + '°' : '—', x.elec ? fmtLen(x.len) : '—', x.elec ? t('arr', x.lag) : t('none'), num(per[x.d].fwd, 1) + ' dB', num(per[x.d].fb, 1) + ' dB', num(per[x.d].side, 1) + ' dB']))
     + `<caption class="small muted" style="caption-side:bottom;text-align:left;padding-top:6px">${t('duGn', num(gC, 1), num(gS, 1))}</caption>`;
   const b = o.best;
   $('dualNotes').innerHTML = [['', t('duRec', num(b.D, 2), fmtLen(b.D * d.lam), num(b.gain, 1), num(b.side, 1), num(b.gmax, 1))], ['', t(d.s.rot ? 'duOblique' : 'duAxis')],
@@ -2028,7 +2035,7 @@ function render() {
   const d = computeDesign(s); last = d;
   if (s.rlossAuto || s.rMeas > 0) $('rloss').value = (s.rMeas > 0 ? d.rloss : d.rlossEst).toFixed(1);
   renderTiles(d); renderPlan(d); render3d(d); renderPattern(d); renderNec(d); renderFeed(d); renderCtl(d); renderLines(d); renderDual(d); renderRadials(d); renderBom(d); renderGuide(d);
-  $('printParams').textContent = `${t(s.mode)} · ${num(s.fkHz, 0)} kHz · ${num(s.power, 0)} W · ${t(el ? 'elevated' : 'ground')} × ${s.radCount} · ${t(d.useHyb ? 'feedH' : 'feedL')} · ${coaxLabel(d.cA)} · ${t('mEl', num(d.az1, 0))}`;
+  $('printParams').textContent = `${t(s.mode)} · ${num(s.fkHz, 0)} kHz · ${num(s.power, 0)} W · ${t(el ? 'elevated' : 'ground')} × ${s.radCount} · ${t(d.useHyb ? 'feedH' : 'feedL')} · ${coaxLabel(d.cA)} · ${t('mEl', num(refAz(d), 0))}`;
 }
 
 /* ---------- wiring ---------- */
@@ -2064,7 +2071,7 @@ function init() {
   document.addEventListener('pointermove', e => { if (!wd || e.pointerId !== wd.id) return; wd.rot = Math.round(norm360(wd.r0 + wAng(wd.svg, e) - wd.a0)) % 360; document.querySelectorAll('svg.wheel').forEach(w => wheelSet(w, wd.rot)); });
   const wEnd = e => { if (!wd || e.pointerId !== wd.id) return; const w = wd; wd = null; w.svg.classList.remove('drag'); if (w.rot === w.r0) return;
     const dual = last && last.dual, el = $(dual ? 'baseAz' : 'az1'), delta = w.rot - w.r0, had = !!NEC.res && !$('necOut').hidden;
-    el.value = Math.round(norm360((dual ? +el.value || 0 : w.r0) + delta)) % 360; render(); if (had && !NEC.running) necStart(); };
+    el.value = Math.round(norm360((+el.value || 0) + delta)) % 360; render(); if (had && !NEC.running) necStart(); };
   document.addEventListener('pointerup', wEnd); document.addEventListener('pointercancel', wEnd);
   $('necRun').addEventListener('click', necStart);
   $('necRaw').addEventListener('click', necRawRun);
