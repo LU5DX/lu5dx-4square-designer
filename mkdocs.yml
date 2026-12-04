@@ -1,0 +1,137 @@
+site_name: LU5DX Four Square Array Designer
+site_description: Guía de antenas verticales y arrays 4 Square, con la herramienta de diseño incluida.
+site_author: LU5DX
+# site_url: https://USUARIO.github.io/REPOSITORIO/   # completar al publicar
+# repo_url: https://github.com/USUARIO/REPOSITORIO
+copyright: © 2026 LU5DX · Guía con licencia CC BY-SA 4.0 · Designer con licencia GNU GPL v3
+
+theme:
+  name: material
+  language: es
+  font:
+    text: IBM Plex Sans
+    code: IBM Plex Mono
+  icon:
+    logo: material/antenna
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-night, name: Modo oscuro }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-sunny, name: Modo claro }
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.tooltips
+
+plugins:
+  - search
+  - glightbox:
+      touchNavigation: true
+      loop: false
+      effect: zoom
+      zoomable: true
+      draggable: false
+      auto_caption: true
+      caption_position: bottom
+      background: none
+      shadow: false
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: es
+          default: true
+          name: Español
+          build: true
+        - locale: en
+          name: English
+          build: true
+          site_description: A guide to vertical antennas and 4 Square arrays, with the design tool included.
+          nav_translations:
+            Inicio: Home
+            Fundamentos: Fundamentals
+            Cómo funciona una vertical: How a vertical works
+            Radiales: Radials
+            Medir y ajustar una vertical: Measuring and tuning a vertical
+            Suelo, ángulo de salida y terreno: Ground, take-off angle and terrain
+            Arrays enfasados: Phased arrays
+            Por qué enfasar: Why phase verticals
+            El 4 Square: The 4 Square
+            Impedancias mutuas: Mutual impedances
+            Sistemas de enfase: Phasing systems
+            Líneas de coaxial: Coax lines
+            Construcción: Building
+            Caja enfasadora y controlador: Phasing box and controller
+            Componentes para potencia: Components for power
+            Dos 4 Square y el Master Phaser: Two 4 Squares and the Master Phaser
+            Ajuste paso a paso: Step-by-step tuning
+            Fallas y diagnóstico: Faults and diagnosis
+            Referencia: Reference
+            Modelado con NEC-2: Modelling with NEC-2
+            Glosario: Glossary
+            Preguntas frecuentes: Frequently asked questions
+            Fuentes y lecturas: Sources and reading
+            Designer: Designer
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - footnotes
+  - tables
+  - def_list
+  - abbr
+  - toc: { permalink: true }
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed: { alternate_style: true }
+  - pymdownx.arithmatex: { generic: true }
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+extra_javascript:
+  - assets/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+extra_css:
+  - assets/extra.css
+
+nav:
+  - Inicio: index.md
+  - Fundamentos:
+      - Cómo funciona una vertical: fundamentos/vertical.md
+      - Radiales: fundamentos/radiales.md
+      - Medir y ajustar una vertical: fundamentos/medir.md
+      - Suelo, ángulo de salida y terreno: fundamentos/suelo.md
+  - Arrays enfasados:
+      - Por qué enfasar: arrays/por-que-enfasar.md
+      - El 4 Square: arrays/four-square.md
+      - Impedancias mutuas: arrays/impedancias-mutuas.md
+      - Sistemas de enfase: arrays/sistemas-de-enfase.md
+      - Líneas de coaxial: arrays/lineas.md
+  - Construcción:
+      - Caja enfasadora y controlador: construccion/caja-y-controlador.md
+      - Componentes para potencia: construccion/componentes.md
+      - Dos 4 Square y el Master Phaser: construccion/master-phaser.md
+      - Ajuste paso a paso: construccion/ajuste.md
+      - Fallas y diagnóstico: construccion/fallas.md
+  - Referencia:
+      - Modelado con NEC-2: referencia/nec.md
+      - Glosario: referencia/glosario.md
+      - Preguntas frecuentes: referencia/preguntas.md
+      - Fuentes y lecturas: referencia/fuentes.md
+  - Designer: herramienta.md

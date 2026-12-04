@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<!--
+  LU5DX Four Square Array Designer, v0.3
+  Copyright (C) 2026 LU5DX
+
+  This program is free software: you can redistribute it and/or modify it under the terms of the
+  GNU General Public License as published by the Free Software Foundation, either version 3 of the
+  License, or (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+  even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+  General Public License for more details: https://www.gnu.org/licenses/gpl-3.0.html
+
+  Embedded NEC-2 engine: nec2c (public domain), compiled to WebAssembly.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LU5DX Four Square Array Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>LU5DX Four Square Array Designer</h1>
+    <p class="sub" data-i="sub"></p>
+  </div>
+  <div class="tools">
+    <div class="seg" role="radiogroup" aria-label="Language">
+      <label><input type="radio" name="lang" id="lang-es" value="es" checked><span>ES</span></label>
+      <label><input type="radio" name="lang" id="lang-en" value="en"><span>EN</span></label>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Units">
+      <label><input type="radio" name="units" id="u-m" value="m" checked><span>m</span></label>
+      <label><input type="radio" name="units" id="u-cm" value="cm"><span>cm</span></label>
+      <label><input type="radio" name="units" id="u-ft" value="ft"><span>ft / in</span></label>
+    </div>
+    <button class="btn" id="btnPrint" type="button" data-i="print"></button>
+  </div>
+</header>
+
+<div class="layout">
+<aside class="params" aria-label="Parameters">
+  <fieldset>
+    <legend data-i="gArray"></legend>
+    <div class="row full">
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="mode" id="mode-single" value="single" checked><span data-i="single"></span></label>
+        <label><input type="radio" name="mode" id="mode-dual" value="dual"><span data-i="dual"></span></label>
+      </div>
+    </div>
+    <div class="row"><label for="band" data-i="band"></label><select id="band"></select></div>
+    <div class="row"><label for="fkHz" data-i="freq"></label><input type="number" id="fkHz" min="1000" max="30000" step="5"></div>
+    <div class="row"><label for="power" data-i="power"></label><input type="number" id="power" min="5" max="20000" step="50"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend data-i="gRad"></legend>
+    <div class="row full">
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="radType" id="rad-ground" value="ground" checked><span data-i="ground"></span></label>
+        <label><input type="radio" name="radType" id="rad-elev" value="elevated"><span data-i="elevated"></span></label>
+      </div>
+    </div>
+    <div class="row"><label for="radCount" data-i="radCount"></label><input type="number" id="radCount" min="2" max="120" step="1"></div>
+    <div class="row" id="rowRadH"><label for="radHeight" data-i="radHeight"></label><input type="number" id="radHeight" min="0.5" max="30" step="0.1"></div>
+    <div class="row" id="rowRadTip"><label for="radTip" data-i="radTip"></label><input type="number" id="radTip" min="0.2" max="30" step="0.1" placeholder="="></div>
+    <div class="row"><label for="rMeas" data-i="rMeas"></label><input type="number" id="rMeas" min="5" max="150" step="1" placeholder="—"></div>
+    <p class="hint" id="radHint"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend data-i="gFeed"></legend>
+    <div class="row full">
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="feed" id="feed-hybrid" value="hybrid" checked><span data-i="fHybrid"></span></label>
+        <label><input type="radio" name="feed" id="feed-lnet" value="lnet"><span data-i="fLnet"></span></label>
+      </div>
+    </div>
+    <div class="row full">
+      <span class="lab" data-i="dirsLab"></span>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="dirs" id="dirs-4" value="4"><span data-i="d4"></span></label>
+        <label><input type="radio" name="dirs" id="dirs-8" value="8" checked><span data-i="d8"></span></label>
+      </div>
+    </div>
+    <div class="row full"><label for="coaxA" data-i="coaxA"></label><select id="coaxA"></select></div>
+    <p class="hint" id="hintA" style="color:var(--bad)" hidden></p>
+    <div class="row" id="rowCA1"><label for="cAz" data-i="z0"></label><input type="number" id="cAz" min="25" max="125" step="1" value="75"></div>
+    <div class="row" id="rowCA2"><label for="cAv" data-i="vf"></label><input type="number" id="cAv" min="0.5" max="0.95" step="0.01" value="0.80"></div>
+    <div class="row full"><label for="coaxB" data-i="coaxB"></label><select id="coaxB"></select></div>
+    <div class="row" id="rowCB1"><label for="cBz" data-i="z0"></label><input type="number" id="cBz" min="25" max="125" step="1" value="50"></div>
+    <div class="row" id="rowCB2"><label for="cBv" data-i="vf"></label><input type="number" id="cBv" min="0.5" max="0.95" step="0.01" value="0.66"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend data-i="gOrient"></legend>
+    <div class="row" id="rowAz1"><label for="az1" data-i="az1"></label><input type="number" id="az1" min="0" max="359" step="1"></div>
+    <div class="row" id="rowBase"><label for="baseAz" data-i="baseAz"></label><input type="number" id="baseAz" min="0" max="359" step="1"></div>
+    <div class="row full" id="rowRot">
+      <span class="lab" data-i="rot"></span>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="rot" id="rot-0" value="0" checked><span data-i="rot0"></span></label>
+        <label><input type="radio" name="rot" id="rot-45" value="45"><span data-i="rot45"></span></label>
+      </div>
+    </div>
+    <div class="row" id="rowD"><label for="dualD" data-i="dualD"></label><input type="number" id="dualD" min="0.3" max="3" step="0.05"></div>
+    <div class="row full" id="rowSug"><button class="btn" type="button" id="btnSug"></button></div>
+  </fieldset>
+
+  <details class="adv">
+    <summary data-i="gAdv"></summary>
+    <fieldset>
+      <div class="row"><label for="sideFrac" data-i="sideFrac"></label><input type="number" id="sideFrac" min="0.1" max="0.4" step="0.005"></div>
+      <div class="row"><label for="kEl" data-i="kEl"></label><input type="number" id="kEl" min="0.85" max="1" step="0.005"></div>
+      <div class="row" id="rowRadRatio"><label for="radRatio" data-i="radRatio"></label><input type="number" id="radRatio" min="0.9" max="1.2" step="0.01" value="1.05"></div>
+      <div class="row" id="rowRadLen"><label for="radLenFrac" data-i="radLenFrac"></label><input type="number" id="radLenFrac" min="0.05" max="0.5" step="0.01"></div>
+      <label class="chk"><input type="checkbox" id="rlossAuto" checked><span data-i="rlossAuto"></span></label>
+      <div class="row"><label for="rloss" data-i="rloss"></label><input type="number" id="rloss" min="0" max="60" step="0.5"></div>
+      <div class="row"><label for="elev" data-i="elev"></label><input type="number" id="elev" min="0" max="80" step="1"></div>
+      <div class="row"><label for="capN" data-i="capN"></label><input type="number" id="capN" min="1" max="12" step="1" value="3"></div>
+      <div class="row"><label for="capS" data-i="capS"></label><input type="number" id="capS" min="1" max="4" step="1" value="2"></div>
+      <div class="row"><label for="capF" data-i="capF"></label><input type="number" id="capF" min="0" max="11" step="1" value="1"></div>
+      <div class="row"><label for="hybK" data-i="hybK"></label><input type="number" id="hybK" min="0.8" max="0.999" step="0.005"></div>
+    </fieldset>
+  </details>
+</aside>
+
+<main class="out">
+  <p id="printParams" class="small muted" hidden></p>
+  <div class="tiles" id="tiles"></div>
+
+  <section class="card">
+    <div class="head"><h2 data-i="hPlan"></h2>
+      <div class="dirs noprint"><span class="small muted" data-i="dirSel"></span><span class="dirs dirBtns"></span></div></div>
+    <div class="two">
+      <div class="sheet" id="plan"></div>
+      <div class="stack"><h3 data-i="hDims"></h3><div class="scroll"><table id="dimTable"></table></div><div id="planNote"></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2 data-i="h3d"></h2>
+      <div class="dirs noprint"><span class="small muted" data-i="hint3d"></span>
+        <button class="btn" type="button" id="zin" aria-label="Zoom in">+</button><button class="btn" type="button" id="zout" aria-label="Zoom out">−</button><button class="btn" type="button" id="zreset" data-i="reset"></button></div></div>
+    <div class="sheet"><canvas id="c3d" tabindex="0" aria-label="3D view"></canvas></div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2 data-i="hPat"></h2><span class="dirs dirBtns noprint"></span></div>
+    <p class="small muted" id="patSub"></p>
+    <div class="two">
+      <div class="stack"><div id="polar"></div><div class="legend" id="patLegend"></div></div>
+      <div class="stack"><div class="scroll"><table id="patTable"></table></div><div id="scanBox" class="stack"></div></div>
+    </div>
+  </section>
+
+  <section class="card" id="necCard">
+    <div class="head"><h2 data-i="hNec"></h2><span class="dirs"><span id="necBadge"></span><span class="dirs dirBtns noprint"></span></span></div>
+    <p class="small muted" data-i="necIntro" style="max-width:80ch"></p>
+    <div class="necopts noprint">
+      <label><span data-i="nGround"></span><select id="necGround"></select></label>
+      <label id="necEpsL"><span>εr</span><input type="number" id="necEps" value="13" min="1" max="90" step="1"></label>
+      <label id="necSigL"><span>σ (S/m)</span><input type="number" id="necSig" value="0.005" min="0.0001" max="10" step="0.001"></label>
+      <label><span data-i="nWire"></span><input type="number" id="necWire" value="1" min="0.3" max="50" step="0.1"></label>
+      <label><span data-i="nSegV"></span><input type="number" id="necSegV" value="11" min="5" max="41" step="2"></label>
+      <label><span data-i="nSegR"></span><input type="number" id="necSegR" value="9" min="3" max="31" step="1"></label>
+      <label id="necStagL"><span data-i="nStag"></span><input type="number" id="necStag" value="0.6" min="0.1" max="2" step="0.1"></label>
+      <label class="chk"><input type="checkbox" id="necRes" checked><span data-i="nRes"></span></label>
+      <button class="btn on" type="button" id="necRun"></button>
+    </div>
+    <p class="small" id="necStatus"></p>
+    <div id="necOut" class="stack" hidden>
+      <div class="two">
+        <div class="stack"><h3 data-i="nAz"></h3><div id="necPolar"></div><div class="legend" id="necLegend"></div></div>
+        <div class="stack"><h3 data-i="nEl"></h3><div id="necElev"></div><div class="scroll"><table id="necTable"></table></div></div>
+      </div>
+      <div class="two">
+        <div class="stack"><h3 data-i="nZ"></h3><div class="scroll"><table id="necZTable"></table></div></div>
+        <div class="stack"><h3 data-i="hCurr"></h3><div class="scroll"><table id="necITable"></table></div></div>
+      </div>
+      <div id="necNotes" class="stack"></div>
+    </div>
+    <details class="adv noprint" id="necDeckBox">
+      <summary data-i="nDeck"></summary>
+      <div class="stack">
+        <div class="dirs"><button class="btn" type="button" id="necCopy" data-i="nCopy"></button><button class="btn" type="button" id="necSave" data-i="nSave"></button>
+          <label class="chk"><input type="checkbox" id="necManual"><span data-i="nManual"></span></label><button class="btn" type="button" id="necRaw" data-i="nRaw" hidden></button></div>
+        <textarea id="necDeck" spellcheck="false" readonly></textarea>
+        <pre id="necRawOut" hidden></pre>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2 id="hFeedT"></h2><span class="dirs"><span class="pill hot" id="feedDir"></span><span id="feedBadge"></span><span class="dirs dirBtns noprint"></span></span></div>
+    <div class="scroll sheet"><div id="schem" style="min-width:640px"></div></div>
+    <div class="two">
+      <div class="stack"><h3 data-i="hComp"></h3><div class="scroll"><table id="compTable"></table></div></div>
+      <div class="stack"><h3 data-i="hCurr"></h3><div class="scroll"><table id="currTable"></table></div><p class="small muted" data-i="currNote"></p></div>
+    </div>
+    <div id="feedNotes" class="stack"></div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2 data-i="hCtl"></h2><span class="dirs dirBtns noprint"></span></div>
+    <p class="small muted" id="ctlSub"></p>
+    <div class="scroll sheet"><div id="ctlSchem" style="min-width:640px"></div></div>
+    <div class="two">
+      <div class="stack"><h3 data-i="hTruth"></h3><div class="scroll"><table id="ctlTable"></table></div></div>
+      <div id="ctlNotes" class="stack"></div>
+    </div>
+    <h3 data-i="hCon"></h3>
+    <div class="scroll sheet"><div id="conSchem" style="min-width:640px"></div></div>
+    <div class="two">
+      <div class="stack"><h3 data-i="hCable"></h3><div class="scroll"><table id="cableTable"></table></div></div>
+      <div id="conNotes" class="stack"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2 data-i="hLines"></h2><span class="small muted" id="linesSub"></span></div>
+    <div class="scroll"><table id="lineTable"></table></div>
+    <div id="lineNotes" class="stack"></div>
+  </section>
+
+  <section class="card" id="dualCard">
+    <div class="head"><h2 data-i="hDual"></h2></div>
+    <h3 data-i="bxT"></h3>
+    <p class="small" data-i="bxIntro" style="max-width:85ch"></p>
+    <div class="scroll sheet"><div id="boxSchem" style="min-width:640px"></div></div>
+    <div class="scroll"><table id="boxTable"></table></div>
+    <h3 data-i="bxMp"></h3>
+    <div class="dirs noprint"><span class="small muted" data-i="mMode"></span><span class="dirs modeBtns"></span><span class="small muted" data-i="dirSel"></span><span class="dirs dirBtns noMode"></span></div>
+    <div class="scroll sheet"><div id="dualSchem" style="min-width:640px"></div></div>
+    <div class="two">
+      <div class="stack"><h3 data-i="mTruth"></h3><div class="scroll"><table id="mpTable"></table></div></div>
+      <div id="mpNotes" class="stack"></div>
+    </div>
+    <h3 data-i="mcT"></h3>
+    <p class="small" data-i="mcIntro" style="max-width:85ch"></p>
+    <div class="dirs noprint"><span class="small muted" data-i="mMode"></span><span class="dirs modeBtns"></span><span class="small muted" data-i="dirSel"></span><span class="dirs dirBtns noMode"></span></div>
+    <div class="scroll sheet"><div id="mcSchem" style="min-width:720px"></div></div>
+    <div class="two">
+      <div class="stack"><h3 data-i="mcParts"></h3><div class="scroll"><table id="mcTable"></table></div></div>
+      <div id="mcNotes" class="stack"></div>
+    </div>
+    <h3 data-i="mDelays"></h3>
+    <div class="scroll"><table id="dualTable"></table></div>
+    <div id="dualNotes" class="stack"></div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2 data-i="hRad"></h2></div>
+    <div class="two">
+      <div class="scroll"><table id="radTable"></table></div>
+      <div id="radNotes" class="stack"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2 data-i="hBom"></h2></div>
+    <div class="scroll"><table id="bomTable"></table></div>
+  </section>
+
+  <section class="card" id="guideCard">
+    <div class="head"><h2 data-i="hGuide"></h2></div>
+    <p class="small muted" data-i="gIntro" style="max-width:80ch"></p>
+    <ol class="steps" id="guideA"></ol>
+    <div class="note" style="max-width:75ch">
+      <div class="row" style="max-width:340px"><label for="gR" data-i="gRlab"></label><input type="number" id="gR" min="5" max="150" step="1" value="35"></div>
+      <div id="gOut" class="stack" style="margin-top:10px"></div>
+    </div>
+    <ol class="steps" id="guideB"></ol>
+    <div id="guideWhy" class="stack"></div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2 data-i="hTune"></h2></div>
+    <div class="two">
+      <div class="stack"><h3 data-i="hPre"></h3><ul class="plain" id="preList"></ul></div>
+      <div class="stack"><h3 data-i="hField"></h3><ol class="steps" id="fieldList"></ol></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2 data-i="hModel"></h2></div>
+    <ul class="plain" id="modelList"></ul>
+  </section>
+</main>
+</div>
+<footer><p data-i="foot"></p><p style="margin-top:8px">LU5DX Four Square Array Designer · v0.3 · © 2026 LU5DX · <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3</a> · <span data-i="footNec"></span></p></footer>
+<script type="application/octet-stream" id="necwasm">/*__WASM__*/</script>
+<script>
+/*__CORE__*/
+/*__MODEL__*/
+/*__NEC__*/
+/*__WASI__*/
+/*__UI__*/
+</script>
+</body>
+</html>
