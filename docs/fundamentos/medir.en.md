@@ -13,7 +13,39 @@ Before thinking about an array, get **one** vertical properly measured. The proc
 
 ## Step 1: isolate the vertical
 
-In an array, the other three verticals must be **disconnected at the base, centre conductor floating**. A neighbouring vertical connected to its line behaves as a parasitic element and spoils the measurement.
+In an array you measure one at a time, with **all four verticals already up and every radial installed**. What changes is what is connected at each base:
+
+| | Vertical being measured | The other three |
+|---|---|---|
+| Radiator | Connected to the analyzer centre pin | **Floating**: connected to nothing, neither the coax nor the radials |
+| Radials | Connected to the analyzer shield | Installed and joined together, as they will stay |
+| Coax line to the box | Disconnected | Disconnected |
+
+The reason: a λ/4 element connected to nothing at its base cannot resonate in the band and, for the vertical being measured, might as well not be there. Connected to its radials or its line, on the other hand, it behaves as a parasitic element and spoils the reading.
+
+The radials of the other three stay in place because they are part of the final surroundings. If you measured without them, the reading would change once they went in.
+
+### With a common-mode choke at the base
+
+The feed point is usually a commercial choke with an SO-239 connector on the line side. In that case:
+
+- **Vertical being measured:** radiator and radials connected to the choke, as they will stay. The analyzer goes to the SO-239 through a short jumper.
+- **The other three:** radials connected to their choke. Radiator floating and coax unplugged from the SO-239.
+
+Measuring at the SO-239 is the right thing: it is the exact point where the λ/4 line plugs in later, so the reading includes the choke just as it will work.
+
+### The person measuring
+
+Your body and the analyzer in your hand are one more conductor near the antenna, and can shift the reading.
+
+- **With ground radials** the effect is negligible.
+- **With elevated radials** it can show, especially if you touch a radial or stand near the tips, where voltage is high.
+- **The choke helps:** measuring on the line side, the analyzer and whoever holds it are isolated from the radials.
+
+To be sure: crouch, touch neither radials nor radiator, read, step back and read again. If the reading does not change, it is good. If it does, measure from a distance: a NanoVNA calibrated **at the far end** of a cable a few metres long moves the measurement point to the base and keeps the person away.
+
+!!! tip "In practice"
+    Make the link between the radiator and the feed point a jumper or connector that is easy to open. It will be opened and closed several times during tuning, and again at every yearly check.
 
 ## Step 2: find resonance
 

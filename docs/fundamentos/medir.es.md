@@ -13,7 +13,39 @@ Antes de pensar en un array hay que dejar **una** vertical bien medida. El proce
 
 ## Paso 1: aislar la vertical
 
-En un array, las otras tres verticales tienen que estar **desconectadas en la base, con el vivo al aire**. Una vertical vecina conectada a su línea se comporta como un elemento parásito y falsea la medición.
+En un array se mide de a una, con **las cuatro verticales ya montadas y todos los radiales instalados**. Lo que cambia es qué está conectado en cada base:
+
+| | Vertical que se mide | Las otras tres |
+|---|---|---|
+| Elemento irradiante | Conectado al vivo del analizador | **Suelto**: sin conectar a nada, ni al coaxial ni a los radiales |
+| Radiales | Conectados a la malla del analizador | Instalados y unidos entre sí, como van a quedar |
+| Línea de coaxial a la caja | Desconectada | Desconectada |
+
+La razón: un elemento de λ/4 que no está conectado a nada en la base no puede resonar en la banda y, para la vertical que se mide, es como si no estuviera. En cambio, conectado a sus radiales o a su línea se comporta como un elemento parásito y falsea la lectura.
+
+Los radiales de las otras tres se dejan puestos porque son parte del entorno definitivo. Si se midiera sin ellos, la lectura cambiaría al instalarlos.
+
+### Con un choque de modo común en la base
+
+Lo habitual es que el punto de alimentación sea un choque comercial con un conector SO-239 del lado de la línea. En ese caso:
+
+- **Vertical que se mide:** irradiante y radiales conectados al choque, como van a quedar. El analizador va al SO-239 con un chicote corto.
+- **Las otras tres:** radiales conectados a su choque. Irradiante suelto y coaxial desenchufado del SO-239.
+
+Medir en el SO-239 es lo correcto: es el punto exacto donde después se enchufa la línea de λ/4, así que la lectura incluye el choque tal como va a trabajar.
+
+### La persona que mide
+
+El cuerpo y el analizador en la mano son un conductor más cerca de la antena, y pueden mover la lectura.
+
+- **Con radiales en el suelo** el efecto es despreciable.
+- **Con radiales elevados** puede notarse, sobre todo si se toca un radial o se está parado cerca de las puntas, donde la tensión es alta.
+- **El choque ayuda:** al medir del lado de la línea, el analizador y quien lo sostiene quedan aislados de los radiales.
+
+Para estar seguro: agacharse, no tocar radiales ni irradiante, leer, alejarse un paso y volver a leer. Si la lectura no cambia, es buena. Si cambia, conviene medir a distancia: un NanoVNA calibrado **en el extremo** de un cable de unos metros lleva el punto de medición a la base y deja a la persona lejos.
+
+!!! tip "En la práctica"
+    Conviene que la unión entre el elemento y el punto de alimentación sea un puente o un conector fácil de abrir. Se va a abrir y cerrar varias veces durante el ajuste, y de nuevo en cada revisión anual.
 
 ## Paso 2: buscar la resonancia
 
