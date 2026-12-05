@@ -83,3 +83,12 @@
 .glightbox-container .gslide-image { background: var(--d-panel); border: 1px solid var(--d-line); border-radius: 12px; padding: 12px; }
 .glightbox-container .gslide-image img { width: auto; height: auto; max-width: 92vw; max-height: 80vh; }
 .goverlay { background: rgba(6, 12, 17, .92); }
+
+/* Pestañas como botones de banda */
+.md-typeset .tabbed-labels { box-shadow: none; gap: 6px; flex-wrap: wrap; padding-bottom: 2px; }
+.md-typeset .tabbed-labels::before, .js .md-typeset .tabbed-labels::before { display: none !important; }
+.md-typeset .tabbed-labels > label { border: 1px solid var(--d-line); border-radius: 6px; padding: .35em .9em; font-family: "IBM Plex Mono", monospace; font-size: .68rem; font-weight: 500; color: var(--d-ink); background: var(--d-panel); transition: background .12s, border-color .12s; }
+.md-typeset .tabbed-labels > label:hover { border-color: var(--d-accent); color: var(--d-ink); }
+.md-typeset .tabbed-set > input:nth-child(1):checked ~ .tabbed-labels > :nth-child(1), .md-typeset .tabbed-set > input:nth-child(2):checked ~ .tabbed-labels > :nth-child(2), .md-typeset .tabbed-set > input:nth-child(3):checked ~ .tabbed-labels > :nth-child(3), .md-typeset .tabbed-set > input:nth-child(4):checked ~ .tabbed-labels > :nth-child(4), .md-typeset .tabbed-set > input:nth-child(5):checked ~ .tabbed-labels > :nth-child(5), .md-typeset .tabbed-set > input:nth-child(6):checked ~ .tabbed-labels > :nth-child(6), .md-typeset .tabbed-set > input:nth-child(7):checked ~ .tabbed-labels > :nth-child(7), .md-typeset .tabbed-set > input:nth-child(8):checked ~ .tabbed-labels > :nth-child(8) { background: var(--d-hot); border-color: var(--d-hot); color: #0c161e; }
+.md-typeset .tabbed-content { margin-top: .6em; }
+.md-typeset .tabbed-control { display: none; }
