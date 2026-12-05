@@ -75,7 +75,7 @@ Vista desde arriba, una vertical irradia igual en todas las direcciones. Vista d
   <figcaption>La misma antena, con los mismos radiales elevados, sobre cuatro suelos. Calculado con NEC-2 en 7,05 MHz.</figcaption>
 </figure>
 
-Sobre un suelo perfecto, que no existe, la radiación máxima sale rasante al horizonte. Sobre agua salada se le parece mucho. Sobre tierra común el máximo sube a unos 22° a 26° y la señal a ángulos muy bajos se debilita.
+Sobre un suelo perfecto, que no existe, la radiación máxima sale rasante al horizonte. Sobre agua salada se le parece mucho. Sobre tierra el máximo sube a entre 18° y 26°, según la calidad del suelo, y la señal a ángulos muy bajos se debilita.
 
 Acá conviene separar dos «suelos» que se confunden seguido:
 

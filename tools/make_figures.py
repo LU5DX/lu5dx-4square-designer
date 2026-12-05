@@ -79,8 +79,8 @@ def fig_efficiency(lang):
 # ---------------------------------------------------------------- 3. elevation patterns (NEC-2)
 def fig_elevation(lang):
     data = json.load(open(os.path.join(HERE, 'elevation.json')))
-    tr = {'es': dict(t='Una misma vertical sobre distintos suelos (NEC-2, 40 m)', perfect='suelo perfecto', salt='agua salada', good='suelo promedio', poor='suelo pobre', hor='horizonte', up='arriba'),
-          'en': dict(t='The same vertical over different grounds (NEC-2, 40 m)', perfect='perfect ground', salt='salt water', good='average ground', poor='poor ground', hor='horizon', up='straight up')}[lang]
+    tr = {'es': dict(t='Una misma vertical sobre distintos suelos (NEC-2, 40 m)', perfect='suelo perfecto', salt='agua salada', vgood='suelo muy bueno', good='suelo promedio', poor='suelo muy pobre', hor='horizonte', up='arriba'),
+          'en': dict(t='The same vertical over different grounds (NEC-2, 40 m)', perfect='perfect ground', salt='salt water', vgood='very good ground', good='average ground', poor='very poor ground', hor='horizon', up='straight up')}[lang]
     cx, cy, R, top, span = 330, 330, 260, 6, 24
     rad = lambda g: R * max(0, (g - (top - span)) / span)
     b = T(24, 30, tr['t'], 16, INK, weight='600')
@@ -92,8 +92,8 @@ def fig_elevation(lang):
     for a in (15, 30, 60):
         b += T(cx + (R + 14) * math.cos(math.radians(a)), cy - (R + 14) * math.sin(math.radians(a)) + 4, f'{a}°', 11, MUT, 'middle')
     b += L(cx - R, cy, cx + R, cy, INK, 1.5) + T(cx + R, cy + 18, tr['hor'], 11, MUT, 'end') + T(cx, cy - R - 8, tr['up'], 11, MUT, 'middle')
-    cols = {'perfect': MUT, 'salt': GRN, 'good': BLUE, 'poor': ORG}
-    for i, k in enumerate(['perfect', 'salt', 'good', 'poor']):
+    cols = {'perfect': MUT, 'salt': GRN, 'vgood': '#7a4bb0', 'good': BLUE, 'poor': ORG}
+    for i, k in enumerate(['perfect', 'salt', 'vgood', 'good', 'poor']):
         v = sorted(data[k])
         right = [(cx + rad(g) * math.cos(math.radians(e)), cy - rad(g) * math.sin(math.radians(e))) for e, g in v]
         left = [(2 * cx - x, y) for x, y in reversed(right)]

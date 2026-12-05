@@ -15,6 +15,9 @@ Carga fantasma del híbrido
 Controlador
 :   Caja que va en el shack, con la perilla y las luces de dirección. Manda tensión continua a los relés de la caja enfasadora. Hay uno por array.
 
+Conductividad del suelo
+:   Qué tan bien conduce corriente el suelo. Se mide en siemens por metro. Depende de la humedad y de las sales.
+
 Corriente forzada
 :   Técnica de W7EL que aprovecha una propiedad de la línea de λ/4: la corriente a la salida depende de la tensión a la entrada y no de la carga.
 
@@ -44,6 +47,9 @@ Impedancia mutua
 
 Master Phaser
 :   Caja que combina dos 4 Square y permite usar los dos juntos o cada uno por separado.
+
+Permitividad
+:   También constante dieléctrica. Qué tanto retiene el suelo el campo eléctrico, relativo al aire. En la práctica indica cuánta agua tiene: 3 a 5 en arena seca, 13 a 20 en tierra húmeda, 80 en agua.
 
 Radial
 :   Conductor que sale de la base de la vertical y forma su «otra mitad».

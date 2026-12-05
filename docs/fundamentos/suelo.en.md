@@ -21,13 +21,34 @@ The wave heading for the horizon combines with its reflection from the far groun
   <figcaption>λ/4 vertical at 7.05 MHz computed with NEC-2.</figcaption>
 </figure>
 
-| Ground | Permittivity | Conductivity | Peak | Angle of peak |
-|---|---|---|---|---|
-| Salt water | 81 | 5 S/m | 5.2 dBi | 8° |
-| Average | 13 | 5 mS/m | 0.1 dBi | 22° |
-| Poor (sand, rock, city) | 5 | 1 mS/m | −0.6 dBi | 26° |
+| Ground | Example | Permittivity | Conductivity | Peak | Angle of peak | Gain at 10° |
+|---|---|---|---|---|---|---|
+| Salt water | Sea | 81 | 5 S/m | 5.2 dBi | 8° | 5.1 dBi |
+| Very good | Fertile plain, rich damp soil | 20 | 30 mS/m | 1.9 dBi | 18° | 1.1 dBi |
+| Good | Rolling farmland with rich soil | 14 | 10 mS/m | 0.5 dBi | 20° | −1.0 dBi |
+| Average | Farmland with hills, clay soil | 13 | 5 mS/m | 0.1 dBi | 22° | −1.8 dBi |
+| Poor | Rocky soil, mountains; dry sand | 13 | 2 mS/m | 0.4 dBi | 22° | −1.8 dBi |
+| Very poor | City, industrial area | 5 | 1 mS/m | −0.6 dBi | 26° | −3.5 dBi |
 
-Between average and poor ground the difference is under 1 dB. Between either of them and salt water it is 5 dB at the peak and a good deal more at low angles: at 5° elevation the sea beats land by about 10 dB.
+The categories and their values are those of the table in *The ARRL Antenna Book*, used by nearly every modelling program. The "Good" row appears there without a category name. They are typical values, not measured ranges: real soil changes with moisture, depth and frequency.
+
+Three things the table shows:
+
+- Between very poor and very good ground there are 2.5 dB at the peak and **4.6 dB at 10°**, which is where 40 m DX happens.
+- Between average and poor there is no practical difference. Conductivity alone matters little at HF.
+- Salt water is in another league: 4 dB above the best soil at 10°, and about 10 dB above ordinary land at 5°.
+
+### What permittivity and conductivity are
+
+They are the two numbers that describe a soil electrically.
+
+**Conductivity.** How well the soil conducts current. It depends on moisture and, above all, on dissolved salts. It is measured in siemens per metre (S/m) or thousandths of that (mS/m). The sea conducts a thousand times better than average farmland.
+
+**Permittivity**, or dielectric constant. How much the soil "holds" the electric field, like the insulating material in a capacitor. It is a number with no units, relative to air, which is 1. Dry sand is 3 to 5, damp soil 13 to 20 and water 80. In practice it is a measure of **how much water the soil holds**.
+
+On 160 and 80 m conductivity rules. As frequency rises permittivity weighs more and more, and on 40 m both matter.
+
+You do not need to measure them. Pick the description in the table that most resembles your site. When in doubt, "average" is the usual choice, and the Designer lets you change it to see how much the result moves.
 
 ## Which angles are useful
 
@@ -39,7 +60,7 @@ Klaus Solbach, DF6QV, summarises typical DX take-off angles this way in his 4 Sq
 | 80 m | 15° to 20° |
 | 160 m | 20° to 40° |
 
-A vertical over ordinary soil peaks near 22° to 26°, so on 80 and 160 m it works close to its best angle. On 40 m it sits a little high, and that is where good terrain shows most.
+A vertical over land peaks between 18° and 26°, so on 80 and 160 m it works close to its best angle. On 40 m it sits a little high, and that is where good terrain shows most.
 
 ## The sea
 
@@ -68,7 +89,7 @@ A 4 Square does not change the take-off angle. It concentrates in azimuth the en
 
 - Near ground is efficiency and is fixed with radials.
 - Far ground is take-off angle and cannot be fixed.
-- Over ordinary soil the peak sits between 22° and 26°.
+- Over land the peak sits between 18° and 26°, depending on ground quality.
 - The sea helps if it is close and in the direction that matters.
 
 </div>

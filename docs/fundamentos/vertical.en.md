@@ -75,7 +75,7 @@ Seen from above, a vertical radiates equally in every direction. Seen from the s
   <figcaption>The same antenna, with the same elevated radials, over four grounds. Computed with NEC-2 at 7.05 MHz.</figcaption>
 </figure>
 
-Over perfect ground, which does not exist, peak radiation grazes the horizon. Salt water comes close to that. Over ordinary soil the peak rises to about 22° to 26° and the signal at very low angles weakens.
+Over perfect ground, which does not exist, peak radiation grazes the horizon. Salt water comes close to that. Over land the peak rises to between 18° and 26°, depending on ground quality, and the signal at very low angles weakens.
 
 It helps to separate two "grounds" that are often confused:
 

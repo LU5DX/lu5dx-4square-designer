@@ -3,6 +3,9 @@
 Beamwidth
 :   Angle between the two points where the signal is 3 dB below the peak.
 
+Conductivity (ground)
+:   How well the soil conducts current. Measured in siemens per metre. It depends on moisture and salts.
+
 Controller
 :   The box in the shack with the direction knob and lights. It sends DC to the relays in the phasing box. There is one per array.
 
@@ -32,6 +35,9 @@ Master Phaser
 
 Mutual impedance
 :   The effect the current in one antenna has on a nearby one. It makes each vertical's impedance depend on the others.
+
+Permittivity
+:   Also dielectric constant. How much the soil holds the electric field, relative to air. In practice it shows how much water it holds: 3 to 5 for dry sand, 13 to 20 for damp soil, 80 for water.
 
 Phase
 :   The lag or lead of one current against another, in degrees. 360° is one full cycle.
