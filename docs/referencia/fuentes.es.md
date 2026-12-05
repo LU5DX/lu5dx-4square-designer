@@ -10,6 +10,9 @@ Esta guía resume y ordena el trabajo de muchos autores. Lo que sigue es de dón
 ## Artículos y sitios
 
 - **Rudy Severns, N6LF**, «Experimental Determination of Ground System Performance for HF Verticals», serie de siete partes en QEX. Mediciones de radiales en el suelo y elevados.
+- **Rudy Severns, N6LF**, «Some Thoughts on Vertical Ground Systems Over Saltwater», material suplementario de *The ARRL Antenna Book*.
+- **Dean Straw, N6BV**. El programa HFTA de análisis de terreno (solo polarización horizontal) y sus presentaciones sobre el tema.
+- **Stu, K6TU** (k6tu.net). Generación automática de perfiles de terreno a partir de datos SRTM.
 - **Roy Lewallen, W7EL**. Forzado de corriente con líneas de λ/4 y red L para arrays, y el programa EZNEC.
 - **Al Christman, K3LC**. Alimentación del 4 Square por los lados para obtener ocho direcciones, publicado en *National Contest Journal*.
 - **Tom Rauch, W8JI** (w8ji.com). Artículos sobre radiales, sistemas de tierra y enfase.

@@ -68,6 +68,8 @@ El agua salada ayuda cuando está **en la dirección de interés y a pocas longi
 
 El agua dulce no es agua salada. Un lago o un río conducen poco más que la tierra húmeda.
 
+Cuánto se pierde a cada distancia de la orilla, banda por banda, y qué pasa sobre una barranca, está en [El mar y el terreno: análisis avanzado](mar.md).
+
 ## Pendientes y obstáculos
 
 - **Terreno que baja hacia el destino:** el diagrama se inclina hacia abajo. Una pendiente suave de pocos grados ya ayuda a ángulos bajos.

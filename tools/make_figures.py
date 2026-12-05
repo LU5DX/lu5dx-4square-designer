@@ -250,6 +250,37 @@ def fig_power(lang):
     save('potencia-por-elemento', lang, svg(760, 280, b, tr['t']))
 
 
+# ---------------------------------------------------------------- 10. sea geometry
+def fig_sea(lang):
+    tr = {'es': dict(t='El mar a distancia: terreno plano y barranca', a='Terreno plano', b='Barranca hacia el mar', land='tierra', sea='mar', d='D: distancia a la orilla', z='zona donde se arma el reflejo',
+                     ray='hacia el horizonte, ángulo ψ', h='H', al='pendiente α', p='el reflejo en el mar cae a H / tan ψ'),
+          'en': dict(t='The sea at a distance: flat ground and bluff', a='Flat ground', b='Bluff down to the sea', land='land', sea='sea', d='D: distance to the shore', z='zone where the reflection forms',
+                     ray='toward the horizon, angle ψ', h='H', al='slope α', p='the sea reflection lands at H / tan ψ')}[lang]
+    SEA = '#1f7fb8'
+    b = T(24, 30, tr['t'], 16, INK, weight='600')
+    # panel A
+    b += T(24, 62, tr['a'], 14, INK, weight='600')
+    gy, x0 = 170, 60
+    b += L(x0 - 20, gy, 300, gy, INK, 3) + L(300, gy, 820, gy, SEA, 3) + ''.join(f'<path d="M{310 + i * 34},{gy + 9} q8,-6 16,0 t16,0" fill="none" stroke="{SEA}" stroke-width="1.2"/>' for i in range(15))
+    b += L(x0, gy, x0, gy - 70, INK, 4) + f'<circle cx="{x0}" cy="{gy}" r="5" fill="{ORG}"/>'
+    b += T(150, gy + 24, tr['land'], 12, MUT, 'middle') + T(560, gy + 30, tr['sea'], 12, SEA, 'middle')
+    b += L(x0, gy + 44, 300, gy + 44, MUT, 1) + L(x0, gy + 38, x0, gy + 50, MUT, 1) + L(300, gy + 38, 300, gy + 50, MUT, 1) + T(180, gy + 62, tr['d'], 12, MUT, 'middle')
+    for xr in (140, 330, 520, 700):
+        b += L(x0, gy - 40, xr, gy, ORG, 1, '4 4') + L(xr, gy, xr + 110, gy - 110 * 0.21, ORG, 1.4)
+    b += T(830, gy - 34, tr['ray'], 11, ORG, 'end')
+    b += f'<rect x="{x0}" y="{gy - 6}" width="700" height="12" fill="{ORG}" fill-opacity="0.18"/>' + T(430, gy - 62, tr['z'], 12, ORG, 'middle') + L(430, gy - 56, 430, gy - 10, ORG, 1)
+    # panel B
+    y2 = 270
+    b += T(24, y2, tr['b'], 14, INK, weight='600')
+    top, sea_y, xa = y2 + 75, y2 + 160, 90
+    b += L(40, top, 200, top, INK, 3) + L(200, top, 420, sea_y, INK, 3) + L(420, sea_y, 820, sea_y, SEA, 3) + ''.join(f'<path d="M{430 + i * 34},{sea_y + 9} q8,-6 16,0 t16,0" fill="none" stroke="{SEA}" stroke-width="1.2"/>' for i in range(11))
+    b += L(xa, top, xa, top - 50, INK, 4) + f'<circle cx="{xa}" cy="{top}" r="5" fill="{ORG}"/>'
+    b += L(xa, top - 30, 610, sea_y, ORG, 1, '4 4') + L(610, sea_y, 800, sea_y - 190 * (sea_y - top + 30) / (610 - xa), ORG, 1.6) + f'<circle cx="610" cy="{sea_y}" r="4" fill="{ORG}"/>'
+    b += L(30, top, 30, sea_y, MUT, 1) + L(24, top, 36, top, MUT, 1) + L(24, sea_y, 36, sea_y, MUT, 1) + T(18, (top + sea_y) / 2 + 4, tr['h'], 12, MUT, 'middle')
+    b += T(330, top + 40, tr['al'], 12, MUT) + T(610, sea_y + 34, tr['p'], 12, ORG, 'middle')
+    save('mar-geometria', lang, svg(860, 490, b, tr['t']))
+
+
 for lg in ('es', 'en'):
-    fig_vertical(lg); fig_efficiency(lg); fig_elevation(lg); fig_radials(lg); fig_foursquare(lg); fig_patterns(lg); fig_two(lg); fig_system(lg); fig_power(lg)
+    fig_vertical(lg); fig_efficiency(lg); fig_elevation(lg); fig_radials(lg); fig_foursquare(lg); fig_patterns(lg); fig_two(lg); fig_system(lg); fig_power(lg); fig_sea(lg)
 print('ok', sorted(os.listdir(OUT)))

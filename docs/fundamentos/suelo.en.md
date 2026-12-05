@@ -68,6 +68,8 @@ Salt water helps when it is **in the direction of interest and within a few wave
 
 Fresh water is not salt water. A lake or river conducts little better than damp soil.
 
+How much is lost at each distance from the shore, band by band, and what happens on a bluff, is covered in [The sea and the terrain: advanced analysis](mar.md).
+
 ## Slopes and obstacles
 
 - **Terrain falling toward the target:** the pattern tilts down. A gentle slope of a few degrees already helps at low angles.

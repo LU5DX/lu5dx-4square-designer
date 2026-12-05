@@ -68,6 +68,7 @@ plugins:
             Radiales: Radials
             Medir y ajustar una vertical: Measuring and tuning a vertical
             Suelo, ángulo de salida y terreno: Ground, take-off angle and terrain
+            El mar y el terreno (avanzado): The sea and the terrain (advanced)
             Arrays enfasados: Phased arrays
             Por qué enfasar: Why phase verticals
             El 4 Square: The 4 Square
@@ -117,6 +118,7 @@ nav:
       - Radiales: fundamentos/radiales.md
       - Medir y ajustar una vertical: fundamentos/medir.md
       - Suelo, ángulo de salida y terreno: fundamentos/suelo.md
+      - El mar y el terreno (avanzado): fundamentos/mar.md
   - Arrays enfasados:
       - Por qué enfasar: arrays/por-que-enfasar.md
       - El 4 Square: arrays/four-square.md
