@@ -5,6 +5,11 @@ site_url: https://lu5dx.github.io/lu5dx-4square-designer/
 repo_url: https://github.com/LU5DX/lu5dx-4square-designer
 copyright: © 2026 LU5DX · Guía con licencia CC BY-SA 4.0 · Designer con licencia GNU GPL v3
 
+extra:
+  analytics:
+    provider: google
+    property: G-Q85HPFWF1B
+
 theme:
   name: material
   language: es
